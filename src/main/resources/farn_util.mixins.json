@@ -20,6 +20,9 @@
     "animation_hook.PlayerRendererMixin",
     "animation_hook.BipedModelEntityMixin"
   ],
+  "mixins": [
+    "block.WorldMixin"
+  ],
   "mixinextras": {"minVersion": "0.5.0"},
   "injectors": {
     "defaultRequire": 1

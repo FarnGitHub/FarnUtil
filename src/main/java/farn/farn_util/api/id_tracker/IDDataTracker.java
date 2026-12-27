@@ -143,9 +143,8 @@ public class IDDataTracker {
         if(size <= 0) return Collections.emptyList();
         List<IDDataTrackerEntry<?>> list = new ArrayList<>();
 
-        do {
+        for(int i = 0; i < size; i++)
             list.add(IDDataTrackerEntry.read(input));
-        } while (size-- > 0);
 
         return list;
     }
