@@ -154,7 +154,7 @@ dependencies {
         transitive = false
     }
 
-    modRuntimeOnly("maven.modrinth:txDuuimu:OIYNJ2hU")
+    modImplementation("maven.modrinth:txDuuimu:OIYNJ2hU")
 
 }
 

@@ -20,7 +20,8 @@
     "stationapi:event_bus": [
       "farn.farn_util.FarnUtil",
       "farn.farn_util.impl.item_usage.ItemUsageListener",
-      "farn.farn_util.impl.id_tracker.IDTrackerListener"
+      "farn.farn_util.impl.id_tracker.IDTrackerListener",
+      "farn.farn_util.impl.block.DefaultBlockListener"
     ],
     "stationapi:event_bus_client": [
       "farn.farn_util.impl.item_usage.ItemUsageImplClient",
