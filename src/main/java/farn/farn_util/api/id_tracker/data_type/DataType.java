@@ -17,15 +17,11 @@ public interface DataType<T> {
 
     Class<T> classType();
 
-    T defaultValue();
-
-    default void writeDataRaw(DataOutputStream output, IDDataTrackerEntry<?> entry) throws IOException {
-        //noinspection unchecked
-        writeData(output, (IDDataTrackerEntry<T>) entry);
-    }
+     T defaultValue();
 
     default T validate(Object original) {
-        //noinspection unchecked
-        return original == null ? defaultValue() : (T)original;
+        if(original == null || !classType().isInstance(original))
+            return defaultValue();
+        return classType().cast(original);
     }
 }

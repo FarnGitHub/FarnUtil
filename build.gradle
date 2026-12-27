@@ -1,7 +1,7 @@
 plugins {
     id 'maven-publish'
-    id 'fabric-loom' version '1.17.2'
-    id 'babric-loom-extension' version '1.17.4'
+    id "fabric-loom" version "1.19.4"
+    id "babric-loom-extension" version "1.19.1"
 }
 
 version = property("mod_version")
@@ -148,14 +148,14 @@ dependencies {
         }
     }
 
-    modImplementation("maven.modrinth:3d-dropped-item-stationapi:1.5-b1.7.3")
+    modImplementation("maven.modrinth:3d-dropped-item-stationapi:1.6-b1.7.3")
 
     modRuntimeOnly("maven.modrinth:fast-stapi-intro:2.0.0-b1.7.3") {
         transitive = false
     }
 
-    modImplementation("maven.modrinth:adventures-updates-bow-stationapi:1.6.3-b1.7.3")
-    modImplementation("maven.modrinth:farns-name-tag:2.2.2-b1.7.3")
+    modRuntimeOnly("maven.modrinth:txDuuimu:OIYNJ2hU")
+
 }
 
 processResources {

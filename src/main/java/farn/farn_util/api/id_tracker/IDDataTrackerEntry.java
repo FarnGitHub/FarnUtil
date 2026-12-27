@@ -1,7 +1,13 @@
 package farn.farn_util.api.id_tracker;
 
 import farn.farn_util.api.id_tracker.data_type.DataType;
+import farn.farn_util.api.id_tracker.data_type.registry.DataTypeRegistry;
+import net.minecraft.network.packet.Packet;
 import net.modificationstation.stationapi.api.util.Identifier;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 
 public class IDDataTrackerEntry<T> {
     private final DataType<T> type;
@@ -17,6 +23,14 @@ public class IDDataTrackerEntry<T> {
         this.dirty = true;
     }
 
+    public static IDDataTrackerEntry<?> read(DataInputStream input) throws IOException {
+        Identifier id = Identifier.of(Packet.readString(input, 32767));
+        DataType<?> type = DataTypeRegistry.INSTANCE.get(input.readInt());
+        if(type == null)
+            throw new RuntimeException("Unknown data type for " + id);
+        return type.readData(input, id);
+    }
+
     public Identifier getId() {
         return this.id;
     }
@@ -29,12 +43,14 @@ public class IDDataTrackerEntry<T> {
         return this.value;
     }
 
-    public DataType<?> getType() {
+    public DataType<T> getType() {
         return this.type;
     }
 
-    public Class<T> getClassType() {
-        return type.classType();
+    public void write(DataOutputStream output) throws IOException {
+        Packet.writeString(this.getId().toString(), output);
+        output.writeInt(DataTypeRegistry.INSTANCE.getRawId(this.getType()));
+        this.getType().writeData(output, this);
     }
 
     public boolean isDirty() {
@@ -45,7 +61,7 @@ public class IDDataTrackerEntry<T> {
         this.dirty = dirty;
     }
 
-    public void setWithValidation(Object value) {
+    public void setSafely(Object value) {
         this.set(type.validate(value));
     }
 }

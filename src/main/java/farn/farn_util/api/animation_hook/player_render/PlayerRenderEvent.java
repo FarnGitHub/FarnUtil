@@ -17,7 +17,7 @@ public abstract class PlayerRenderEvent extends Event {
     public double x, y, z;
     public float yaw, pitch;
 
-    public void setVar(PlayerEntityRenderer renderer, PlayerEntity player, ItemStack heldStack, double x, double y, double z, float yaw, float pitch) {
+    public PlayerRenderEvent(PlayerEntityRenderer renderer, PlayerEntity player, ItemStack heldStack, double x, double y, double z, float yaw, float pitch) {
         this.renderer = renderer;
         this.player = player;
         this.heldStack = heldStack;
@@ -29,8 +29,14 @@ public abstract class PlayerRenderEvent extends Event {
     }
 
     public static final class Before extends PlayerRenderEvent {
+        public Before(PlayerEntityRenderer renderer, PlayerEntity player, ItemStack heldStack, double x, double y, double z, float yaw, float pitch) {
+            super(renderer, player, heldStack, x, y, z, yaw, pitch);
+        }
     }
 
     public static final class After extends PlayerRenderEvent {
+        public After(PlayerEntityRenderer renderer, PlayerEntity player, ItemStack heldStack, double x, double y, double z, float yaw, float pitch) {
+            super(renderer, player, heldStack, x, y, z, yaw, pitch);
+        }
     }
 }

@@ -7,12 +7,20 @@
   "client": [
     "static_item.ArsenicItemRendererMixin",
     "static_item.Dropped3DItemMixin",
-    "static_item.Arsenic3DJsonCompatMixin",
+
     "particle.ParticleManagerMixin",
+
     "entity_model_flag.EntityModelMixin",
+
     "game_hook.GameRendererMixin",
-    "dungeon.DungeonMixin"
+
+    "dungeon.DungeonMixin",
+
+    "animation_hook.OverlayItemRendererMixin",
+    "animation_hook.PlayerRendererMixin",
+    "animation_hook.BipedModelEntityMixin"
   ],
+  "mixinextras": {"minVersion": "0.5.0"},
   "injectors": {
     "defaultRequire": 1
   }

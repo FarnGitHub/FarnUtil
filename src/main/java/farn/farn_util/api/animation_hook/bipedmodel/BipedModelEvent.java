@@ -17,7 +17,7 @@ public abstract class BipedModelEvent extends Event {
     public float headPitch;
     public float scale;
 
-    public void setVar(BipedEntityModel model, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch, float scale) {
+    public BipedModelEvent(BipedEntityModel model, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch, float scale) {
         this.model = model;
         this.limbAngle = limbAngle;
         this.limbDistance = limbDistance;
@@ -27,7 +27,15 @@ public abstract class BipedModelEvent extends Event {
         this.scale = scale;
     }
 
-    public static final class SetAngle extends BipedModelEvent {}
+    public static final class SetAngle extends BipedModelEvent {
+        public SetAngle(BipedEntityModel model, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch, float scale) {
+            super(model, limbAngle, limbDistance, animationProgress, headYaw, headPitch, scale);
+        }
+    }
 
-    public static final class Render extends BipedModelEvent {}
+    public static final class Render extends BipedModelEvent {
+        public Render(BipedEntityModel model, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch, float scale) {
+            super(model, limbAngle, limbDistance, animationProgress, headYaw, headPitch, scale);
+        }
+    }
 }

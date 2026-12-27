@@ -34,11 +34,6 @@ public class FarnUtil {
         FabricLoader.getInstance().getEntrypointContainers("farn_util:init", Object.class).forEach(EntrypointManager::setup);
     }
 
-    @SuppressWarnings("UnusedReturnValue")
-    public static <T extends Event> T setupEvent(T t) {
-        return StationAPI.EVENT_BUS.post(t);
-    }
-
     public static Identifier id(String id) {
         return NAMESPACE.id(id);
     }

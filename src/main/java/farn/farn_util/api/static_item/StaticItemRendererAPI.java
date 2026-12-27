@@ -10,15 +10,14 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class StaticItemRendererAPI {
 
-    private static boolean staticItemRender = false;
+    private static boolean flag = false;
 
     @SuppressWarnings("unused")
     public static void setStaticItemRender(boolean bool) {
-        staticItemRender = bool;
+        flag = bool;
     }
 
-    @SuppressWarnings("unused")
     public static boolean isStaticItemRender() {
-        return staticItemRender;
+        return flag;
     }
 }

@@ -16,23 +16,25 @@ public class PlayerRendererMixin {
 
     @Inject(method="renderMore(Lnet/minecraft/entity/player/PlayerEntity;F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/Item;isHandheldRod()Z", shift = At.Shift.BEFORE))
     public void applyThirdPersonRotation(PlayerEntity player, float tick, CallbackInfo ci) {
-        ThirdPersonItemRotationEvent event = new ThirdPersonItemRotationEvent(
-                (PlayerEntityRenderer) (Object) this,tick, player, player.getHand()
-        );
-        FarnUtil.setupEvent(event);
+        StationAPI.EVENT_BUS.post(new ThirdPersonItemRotationEvent(
+                (PlayerEntityRenderer) (Object) this,
+                tick, player, player.getHand()
+        ));
     }
 
     @Inject(method="render(Lnet/minecraft/entity/player/PlayerEntity;DDDFF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/LivingEntityRenderer;render(Lnet/minecraft/entity/LivingEntity;DDDFF)V", shift = At.Shift.BEFORE))
-    public void beforeRenderEntity(PlayerEntity player, double d, double e, double f, float g, float h, CallbackInfo ci) {
-        PlayerRenderEvent.Before event = new PlayerRenderEvent.Before();
-        event.setVar((PlayerEntityRenderer)(Object)this,player,player.getHand(),d,e,f,g,h);
-        FarnUtil.setupEvent(event);
+    public void beforeRenderEntity(PlayerEntity player, double x, double y, double z, float yaw, float pitch, CallbackInfo ci) {
+        StationAPI.EVENT_BUS.post(new PlayerRenderEvent.Before(
+             (PlayerEntityRenderer)(Object)this,
+             player,player.getHand(),x,y,z,yaw,pitch
+        ));
     }
 
     @Inject(method="render(Lnet/minecraft/entity/player/PlayerEntity;DDDFF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/LivingEntityRenderer;render(Lnet/minecraft/entity/LivingEntity;DDDFF)V", shift = At.Shift.AFTER))
-    public void afterRenderEntity(PlayerEntity player, double d, double e, double f, float g, float h, CallbackInfo ci) {
-        PlayerRenderEvent.After event = new PlayerRenderEvent.After();
-        event.setVar((PlayerEntityRenderer)(Object)this,player,player.getHand(),d,e,f,g,h);
-        FarnUtil.setupEvent(event);
+    public void afterRenderEntity(PlayerEntity player, double x, double y, double z, float yaw, float pitch, CallbackInfo ci) {
+        StationAPI.EVENT_BUS.post(new PlayerRenderEvent.After(
+                (PlayerEntityRenderer)(Object)this,
+                player,player.getHand(),x,y,z,yaw,pitch
+        ));
     }
 }

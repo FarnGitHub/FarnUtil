@@ -1,6 +1,5 @@
 package farn.farn_util.mixin.animation_hook;
 
-import farn.farn_util.FarnUtil;
 import farn.farn_util.api.animation_hook.player_render.FirstPersonItemRotationEvent;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.entity.player.ClientPlayerEntity;
@@ -24,14 +23,13 @@ public class OverlayItemRendererMixin {
 
     @Inject(method={"renderVanilla(FFLnet/minecraft/entity/player/ClientPlayerEntity;Lnet/minecraft/item/ItemStack;)V", "renderModel(FFLnet/minecraft/entity/player/ClientPlayerEntity;Lnet/minecraft/item/ItemStack;)V"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/item/Item;isHandheldRod()Z", shift = At.Shift.BEFORE))
     public void renderHeldItem(float tick, float avgHeight, ClientPlayerEntity player, ItemStack stack, CallbackInfo ci) {
-        FirstPersonItemRotationEvent event = new FirstPersonItemRotationEvent(
+        StationAPI.EVENT_BUS.post(new FirstPersonItemRotationEvent(
                 (HeldItemRenderer)access,
                 (ArsenicOverlayRenderer)(Object)this,
                 tick,
                 avgHeight,
                 player,
                 stack
-        );
-        FarnUtil.setupEvent(event);
+        ));
     }
 }

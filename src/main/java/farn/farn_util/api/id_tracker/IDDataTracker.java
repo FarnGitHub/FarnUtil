@@ -4,7 +4,6 @@ import farn.farn_util.api.id_tracker.data_type.DataType;
 import farn.farn_util.api.id_tracker.data_type.DataTypes;
 import farn.farn_util.api.id_tracker.data_type.registry.DataTypeRegistry;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-import net.minecraft.network.packet.Packet;
 import net.modificationstation.stationapi.api.util.Identifier;
 
 import javax.annotation.Nullable;
@@ -21,6 +20,8 @@ public class IDDataTracker {
     public <T> void startTracking(Identifier id, DataType<T> type, @Nullable T value) {
         if(this.entries.containsKey(id))
             throw new IllegalArgumentException("Duplicate id value for " + id + "!");
+        if(value != null && !type.classType().isInstance(value))
+            throw new ClassCastException(type.id() + " doesn't support " + value.getClass());
         if(!DataTypeRegistry.INSTANCE.containsId(type.id()))
             throw new IllegalArgumentException(type.id() + " must be registered in DataTypeRegistry!");
         this.entries.put(id, new IDDataTrackerEntry<>(type, id, type.validate(value)));
@@ -28,15 +29,13 @@ public class IDDataTracker {
 
     public <T> T get(Identifier id) {
         //noinspection unchecked
-        return (T)getEntry(id).get();
+        return (T)getEntryOrThrow(id).get();
     }
 
     public void set(Identifier id, Object value) {
-        IDDataTrackerEntry<?> entry = getEntry(id);
-        if(value != null && !entry.getClassType().isInstance(value))
-            throw new ClassCastException("Attempt to set value of " + id + " with wrong type!");
+        IDDataTrackerEntry<?> entry = getEntryOrThrow(id);
         if (!Objects.equals(value, entry.get())) {
-            entry.setWithValidation(value);
+            entry.setSafely(value);
             entry.setDirty(true);
             this.dirty = true;
         }
@@ -113,8 +112,7 @@ public class IDDataTracker {
     public static void writeEntries(List<IDDataTrackerEntry<?>> entries, DataOutputStream output) throws IOException {
         if (entries != null) {
             output.writeInt(entries.size());
-            for(IDDataTrackerEntry<?> entry : entries)
-                writeEntry(output, entry);
+            for(IDDataTrackerEntry<?> entry : entries) entry.write(output);
         }
     }
 
@@ -135,42 +133,28 @@ public class IDDataTracker {
 
     public void writeAllEntries(DataOutputStream output) throws IOException {
         output.writeInt(this.entries.size());
-        for(IDDataTrackerEntry<?> entry : this.entries.values()) {
-           writeEntry(output, entry);
-        }
-    }
-
-    private static void writeEntry(DataOutputStream output, IDDataTrackerEntry<?> entry) throws IOException {
-        Packet.writeString(entry.getId().toString(), output);
-        output.writeInt(DataTypeRegistry.INSTANCE.getRawId(entry.getType()));
-        entry.getType().writeDataRaw(output, entry);
+        for(IDDataTrackerEntry<?> entry : this.entries.values())
+            entry.write(output);
     }
 
     public static List<IDDataTrackerEntry<?>> readEntries(DataInputStream input) throws IOException{
-        List<IDDataTrackerEntry<?>> list;
-
         int size = input.readInt();
 
         if(size <= 0) return Collections.emptyList();
-        else list = new ArrayList<>();
+        List<IDDataTrackerEntry<?>> list = new ArrayList<>();
 
-        for(int index = 0; index < size; index++) {
-            Identifier id = Identifier.of(Packet.readString(input, 32767));
-            DataType<?> type = DataTypeRegistry.INSTANCE.get(input.readInt());
-            if(type == null)
-                throw new RuntimeException("Unknown data type for " + id);
-            IDDataTrackerEntry<?> entry = type.readData(input, id);
-            list.add(entry);
-        }
+        do {
+            list.add(IDDataTrackerEntry.read(input));
+        } while (size-- > 0);
 
         return list;
     }
 
 
     public void writeUpdatedEntries(List<IDDataTrackerEntry<?>> entries) {
-        for(IDDataTrackerEntry<?> data : entries) {
-            IDDataTrackerEntry<?> entry = this.entries.get(data.getId());
-            if (entry != null) entry.setWithValidation(data.get());
+        for(IDDataTrackerEntry<?> newEntry : entries) {
+            IDDataTrackerEntry<?> entry = getEntry(newEntry.getId());
+            if (entry != null) entry.setSafely(newEntry.get());
         }
 
     }
@@ -179,7 +163,11 @@ public class IDDataTracker {
         return this.entries.values();
     }
 
-    private IDDataTrackerEntry<?> getEntry(Identifier id) {
+    public IDDataTrackerEntry<?> getEntry(Identifier id) {
+        return this.entries.get(id);
+    }
+
+    public IDDataTrackerEntry<?> getEntryOrThrow(Identifier id) {
         IDDataTrackerEntry<?> entry = this.entries.get(id);
         if(entry == null)
             throw new IllegalArgumentException("No data with id: " + id);

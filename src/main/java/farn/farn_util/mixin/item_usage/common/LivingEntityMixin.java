@@ -19,10 +19,10 @@ public class LivingEntityMixin extends EntityMixin implements LivingItemUsage {
     }
 
     public boolean farnutil_hasAction() {
-        return this.farnutil_getIdDataTracker().get(FarnUtil.NAMESPACE.id("action"));
+        return this.farnutil_getIdDataTracker().get(FarnUtil.id("action"));
     }
 
     public void farnutil_setHasAction(boolean value) {
-        this.farnutil_getIdDataTracker().set(FarnUtil.NAMESPACE.id("action"), value);
+        this.farnutil_getIdDataTracker().set(FarnUtil.id("action"), value);
     }
 }
